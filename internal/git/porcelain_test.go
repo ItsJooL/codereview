@@ -109,13 +109,22 @@ func setupTestRepo(t *testing.T) string {
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("git init failed: %s", out)
 	}
-	cmd = exec.Command("git", "config", "user.email", "test@test.com")
-	cmd.Dir = dir
-	cmd.Run()
-	cmd = exec.Command("git", "config", "user.name", "Test")
-	cmd.Dir = dir
-	cmd.Run()
+	configureTestRepo(t, dir)
 	return dir
+}
+
+func configureTestRepo(t *testing.T, dir string) {
+	t.Helper()
+	for _, args := range [][]string{
+		{"config", "user.email", "test@test.com"},
+		{"config", "user.name", "Test"},
+	} {
+		cmd := exec.Command("git", args...)
+		cmd.Dir = dir
+		if output, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, output)
+		}
+	}
 }
 
 func TestRun(t *testing.T) {

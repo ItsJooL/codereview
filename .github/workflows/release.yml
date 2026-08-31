@@ -33,9 +33,15 @@ jobs:
           fi
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main
 
+      - name: Configure Git for test repositories
+        run: |
+          git config --global user.name "code-review CI"
+          git config --global user.email "code-review-ci@example.invalid"
+
       - name: Install mise and pinned tools
-        uses: jdx/mise-action@v3
+        uses: jdx/mise-action@v4
         with:
+          version: 2026.8.6
           install: true
 
       - name: Install frontend dependencies

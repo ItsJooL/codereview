@@ -475,6 +475,11 @@ func TestGetChangedFilesFastReportMarksChangedGitlinksAsSubmodules(t *testing.T)
 	if output, err := add.CombinedOutput(); err != nil {
 		t.Fatalf("add submodule: %v\n%s", err, output)
 	}
+	for _, args := range [][]string{{"config", "user.email", "test@test.com"}, {"config", "user.name", "Test"}} {
+		if output, err := exec.Command("git", append([]string{"-C", filepath.Join(parent, "vendor", "child")}, args...)...).CombinedOutput(); err != nil {
+			t.Fatalf("configure submodule git %v: %v\n%s", args, err, output)
+		}
+	}
 	if output, err := exec.Command("git", "-C", parent, "commit", "-m", "add child").CombinedOutput(); err != nil {
 		t.Fatalf("commit submodule: %v\n%s", err, output)
 	}

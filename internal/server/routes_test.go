@@ -27,7 +27,7 @@ func setupTestServer(t *testing.T) *Server {
 	dir := t.TempDir()
 
 	for _, cmd := range [][]string{
-		{"git", "init"},
+		{"git", "init", "--initial-branch=main"},
 		{"git", "config", "user.email", "test@test.com"},
 		{"git", "config", "user.name", "Test"},
 	} {

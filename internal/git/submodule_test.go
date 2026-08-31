@@ -24,6 +24,7 @@ func TestGetSubmoduleDiffIncludesCommittedAndDirtyChildChanges(t *testing.T) {
 	}
 
 	childCheckout := filepath.Join(parent, "vendor/child")
+	configureTestRepo(t, childCheckout)
 	writeAndCommit(t, childCheckout, "tracked.txt", "after commit\n", "child committed change")
 	if err := os.WriteFile(filepath.Join(childCheckout, "dirty.txt"), []byte("uncommitted\n"), 0644); err != nil {
 		t.Fatal(err)
@@ -280,6 +281,7 @@ func addSubmodule(t *testing.T, parent, child, path string) {
 	if output, err := exec.Command("git", "-C", parent, "commit", "-am", "add "+path).CombinedOutput(); err != nil {
 		t.Fatalf("commit submodule %s: %v\n%s", path, err, output)
 	}
+	configureTestRepo(t, filepath.Join(parent, path))
 }
 
 func writeAndCommit(t *testing.T, repo, name, content, message string) {
