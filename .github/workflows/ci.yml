@@ -35,22 +35,21 @@ jobs:
       - name: Full verification
         run: mise run verify
       - name: Build and smoke release artifacts
-        if: matrix.os == 'ubuntu-latest'
         run: mise run release
       - name: Upload binary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: code-review-linux-amd64
           path: dist/codereview
           if-no-files-found: error
       - name: Upload coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-linux
           path: coverage.out
           if-no-files-found: error
       - name: Upload release archive evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: code-review-release-archives
           path: dist/release/*.zip
