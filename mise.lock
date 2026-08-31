@@ -4,9 +4,66 @@
 version = "1.25.3"
 backend = "core:go"
 
+[tools.go."platforms.linux-arm64"]
+checksum = "sha256:1d42ebc84999b5e2069f5e31b67d6fc5d67308adad3e178d5a2ee2c9ff2001f5"
+url = "https://dl.google.com/go/go1.25.3.linux-arm64.tar.gz"
+
+[tools.go."platforms.linux-arm64-musl"]
+checksum = "sha256:1d42ebc84999b5e2069f5e31b67d6fc5d67308adad3e178d5a2ee2c9ff2001f5"
+url = "https://dl.google.com/go/go1.25.3.linux-arm64.tar.gz"
+
+[tools.go."platforms.linux-x64"]
+checksum = "sha256:0335f314b6e7bfe08c3d0cfaa7c19db961b7b99fb20be62b0a826c992ad14e0f"
+url = "https://dl.google.com/go/go1.25.3.linux-amd64.tar.gz"
+
+[tools.go."platforms.linux-x64-musl"]
+checksum = "sha256:0335f314b6e7bfe08c3d0cfaa7c19db961b7b99fb20be62b0a826c992ad14e0f"
+url = "https://dl.google.com/go/go1.25.3.linux-amd64.tar.gz"
+
+[tools.go."platforms.macos-arm64"]
+checksum = "sha256:7c083e3d2c00debfeb2f77d9a4c00a1aac97113b89b9ccc42a90487af3437382"
+url = "https://dl.google.com/go/go1.25.3.darwin-arm64.tar.gz"
+
+[tools.go."platforms.macos-x64"]
+checksum = "sha256:1641050b422b80dfd6299f8aa7eb8798d1cd23eac7e79f445728926e881b7bcd"
+url = "https://dl.google.com/go/go1.25.3.darwin-amd64.tar.gz"
+
+[tools.go."platforms.windows-x64"]
+checksum = "sha256:bc249a599c6fe9d0d4093c363856f6c6320dbbe05e5d5d8818b711fb4a14fc23"
+url = "https://dl.google.com/go/go1.25.3.windows-amd64.zip"
+
 [[tools.node]]
 version = "22.20.0"
 backend = "core:node"
+
+[tools.node."platforms.linux-arm64"]
+checksum = "sha256:4181609e03dcb9880e7e5bf956061ecc0503c77a480c6631d868cb1f65a2c7dd"
+url = "https://nodejs.org/dist/v22.20.0/node-v22.20.0-linux-arm64.tar.gz"
+
+[tools.node."platforms.linux-arm64-musl"]
+checksum = "sha256:79a087c1e23fc97d173ad6676df5b1a4e1a02daf1acca05ee25662747c5d492c"
+url = "https://nodejs.org/dist/v22.20.0/node-v22.20.0.tar.gz"
+install = "source"
+
+[tools.node."platforms.linux-x64"]
+checksum = "sha256:eeaccb0378b79406f2208e8b37a62479c70595e20be6b659125eb77dd1ab2a29"
+url = "https://nodejs.org/dist/v22.20.0/node-v22.20.0-linux-x64.tar.gz"
+
+[tools.node."platforms.linux-x64-musl"]
+checksum = "sha256:461aafed5eb607357479c6de5df978515d74daf7e0169e972e61c8390c035f1a"
+url = "https://unofficial-builds.nodejs.org/download/release/v22.20.0/node-v22.20.0-linux-x64-musl.tar.gz"
+
+[tools.node."platforms.macos-arm64"]
+checksum = "sha256:cc04a76a09f79290194c0646f48fec40354d88969bec467789a5d55dd097f949"
+url = "https://nodejs.org/dist/v22.20.0/node-v22.20.0-darwin-arm64.tar.gz"
+
+[tools.node."platforms.macos-x64"]
+checksum = "sha256:00df9c5df3e4ec6848c26b70fb47bf96492f342f4bed6b17f12d99b3a45eeecc"
+url = "https://nodejs.org/dist/v22.20.0/node-v22.20.0-darwin-x64.tar.gz"
+
+[tools.node."platforms.windows-x64"]
+checksum = "sha256:bb819d6eb8f5bfda294bbc83a7e4ec6539da67c4233d54b0d655b9248b15e29d"
+url = "https://nodejs.org/dist/v22.20.0/node-v22.20.0-win-x64.zip"
 
 [[tools."npm:@playwright/test"]]
 version = "1.61.0"
@@ -15,3 +72,28 @@ backend = "npm:@playwright/test"
 [[tools.upx]]
 version = "5.2.0"
 backend = "aqua:upx/upx"
+
+[tools.upx."platforms.linux-arm64"]
+checksum = "sha256:55d48a61e8ffd17152db871c855376cba7f08e830b37799d0947a16dff8ec36c"
+url = "https://github.com/upx/upx/releases/download/v5.2.0/upx-5.2.0-arm64_linux.tar.xz"
+url_api = "https://api.github.com/repos/upx/upx/releases/assets/441812165"
+
+[tools.upx."platforms.linux-arm64-musl"]
+checksum = "sha256:55d48a61e8ffd17152db871c855376cba7f08e830b37799d0947a16dff8ec36c"
+url = "https://github.com/upx/upx/releases/download/v5.2.0/upx-5.2.0-arm64_linux.tar.xz"
+url_api = "https://api.github.com/repos/upx/upx/releases/assets/441812165"
+
+[tools.upx."platforms.linux-x64"]
+checksum = "sha256:3db5d3294707439db97866feab8d75d800f028f48481a40547411824da4288a1"
+url = "https://github.com/upx/upx/releases/download/v5.2.0/upx-5.2.0-amd64_linux.tar.xz"
+url_api = "https://api.github.com/repos/upx/upx/releases/assets/441812106"
+
+[tools.upx."platforms.linux-x64-musl"]
+checksum = "sha256:3db5d3294707439db97866feab8d75d800f028f48481a40547411824da4288a1"
+url = "https://github.com/upx/upx/releases/download/v5.2.0/upx-5.2.0-amd64_linux.tar.xz"
+url_api = "https://api.github.com/repos/upx/upx/releases/assets/441812106"
+
+[tools.upx."platforms.windows-x64"]
+checksum = "sha256:b471ebf1b7f20f4a89150264ed9a008a2a5bfd247f3c6d1184a75bb59ca08f5d"
+url = "https://github.com/upx/upx/releases/download/v5.2.0/upx-5.2.0-win64.zip"
+url_api = "https://api.github.com/repos/upx/upx/releases/assets/441812379"
