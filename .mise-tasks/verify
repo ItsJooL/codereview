@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+GOCACHE="${GOCACHE:-/tmp/codereview-gocache}"
+export GOCACHE
+
+echo "== Prepare embedded assets =="
+mise run build-web
+mise run build-go
+
+echo "== Go tests =="
+go test ./cmd/... ./internal/...
+echo "== Go race tests =="
+go test -race ./cmd/... ./internal/...
+echo "== Go vet =="
+go vet ./cmd/... ./internal/...
+echo "== Go format =="
+if [ -n "$(gofmt -l cmd internal)" ]; then
+  echo "Go files are not formatted" >&2
+  exit 1
+fi
+echo "== Coverage =="
+go test ./cmd/... ./internal/... -coverprofile=coverage.out
+total_coverage="$(go tool cover -func=coverage.out | awk '$1 == "total:" {gsub("%", "", $3); print $3}')"
+awk -v coverage="$total_coverage" 'BEGIN { if (coverage < 40) { printf "coverage %.1f%% is below 40%%\n", coverage; exit 1 } }'
+
+echo "== Frontend =="
+(cd web && npm test && npm run lint && npm run check && npm run build -- --logLevel error && npm run check:bundle)
+
+echo "== Dependency audit =="
+(cd web && npm audit --offline --audit-level=high)
+
+echo "== Diff and binary =="
+git diff --check
+mise run build-go
+echo "== Embedded browser smoke =="
+mise run browser-smoke
+echo "Verification passed with ${total_coverage}% Go coverage."

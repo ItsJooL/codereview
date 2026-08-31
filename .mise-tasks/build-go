@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ -d web/dist ]; then
+  mkdir -p internal/server/web
+  find internal/server/web -mindepth 1 -maxdepth 1 ! -name .gitkeep -exec rm -rf {} +
+  cp -r web/dist/* internal/server/web/
+elif [ -d dist/web ]; then
+  mkdir -p internal/server/web
+  find internal/server/web -mindepth 1 -maxdepth 1 ! -name .gitkeep -exec rm -rf {} +
+  cp -r dist/web/* internal/server/web/
+else
+  echo "ERROR: No compiled frontend assets found. Run 'mise run build-web' first." >&2
+  exit 1
+fi
+
+if [ ! -f internal/server/web/index.html ]; then
+  echo "ERROR: index.html not found in internal/server/web/. Run 'mise run build-web' first." >&2
+  exit 1
+fi
+
+mkdir -p dist
+go build -ldflags="-s -w -X main.version=${APP_VERSION:-dev}" \
+  -o dist/codereview ./cmd/codereview
+
+echo "Built dist/codereview"

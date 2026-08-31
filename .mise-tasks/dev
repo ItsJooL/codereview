@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+echo "Starting development servers..."
+go run ./cmd/codereview --port 3000 &
+GO_PID=$!
+cd web && npm run dev &
+WEB_PID=$!
+trap "kill $GO_PID $WEB_PID 2>/dev/null" EXIT
+wait

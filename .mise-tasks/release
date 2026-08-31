@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+VERSION="${APP_VERSION:-dev}"
+RELEASE_DIR="dist/release"
+mkdir -p "$RELEASE_DIR"
+find "$RELEASE_DIR" -mindepth 1 -maxdepth 1 -type f -name 'codereview-*' -delete
+
+mise run build-web
+
+if ! command -v upx >/dev/null 2>&1; then
+  echo "ERROR: UPX is required for release builds. Run 'mise install upx' first." >&2
+  exit 1
+fi
+
+for PLATFORM in "linux/amd64" "linux/arm64" "darwin/amd64" "darwin/arm64" "windows/amd64"; do
+  GOOS="${PLATFORM%/*}"
+  GOARCH="${PLATFORM#*/}"
+  EXT=""
+  [ "$GOOS" = "windows" ] && EXT=".exe"
+  OUT="codereview-${GOOS}-${GOARCH}${EXT}"
+  echo "Building ${OUT}..."
+  GOOS=$GOOS GOARCH=$GOARCH go build -ldflags="-s -w -X main.version=${VERSION}" \
+    -o "${RELEASE_DIR}/${OUT}" ./cmd/codereview
+  echo "Compressing ${OUT} with UPX..."
+  UPX_ARGS=(--best --lzma --quiet)
+  if [ "$GOOS" = "darwin" ]; then
+    UPX_ARGS+=(--force-macos)
+  fi
+  upx "${UPX_ARGS[@]}" "${RELEASE_DIR}/${OUT}"
+done
+
+for f in "$RELEASE_DIR"/codereview-*; do
+  [ -f "$f" ] || continue
+  [ "${f##*.}" = "zip" ] && continue
+  zip -j "${f}.zip" "$f"
+done
+
+echo "Release artifacts in ${RELEASE_DIR}/"
+ls -la "$RELEASE_DIR/"
+mise run release-smoke

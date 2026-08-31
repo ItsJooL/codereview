@@ -1,0 +1,61 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mise
+        uses: jdx/mise-action@v3
+        with:
+          install: true
+      - name: Install frontend dependencies
+        working-directory: web
+        run: npm ci
+      - name: Install Chromium and Linux browser libraries
+        if: runner.os == 'Linux'
+        run: mise exec npm:@playwright/test@1.61.0 -- playwright install --with-deps chromium
+      - name: Install Chromium
+        if: runner.os == 'macOS'
+        run: mise exec npm:@playwright/test@1.61.0 -- playwright install chromium
+      - name: Full verification
+        run: mise run verify
+      - name: Build and smoke release artifacts
+        if: matrix.os == 'ubuntu-latest'
+        run: mise run release
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-review-${{ matrix.os }}
+          path: dist/codereview
+          if-no-files-found: error
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ matrix.os }}
+          path: coverage.out
+          if-no-files-found: error
+      - name: Upload release archive evidence
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-review-release-archives
+          path: dist/release/*.zip
+          if-no-files-found: error

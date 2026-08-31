@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+RELEASE_DIR="${RELEASE_DIR:-dist/release}"
+host_os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+host_arch="$(uname -m)"
+case "$host_arch" in
+  x86_64) host_arch=amd64 ;;
+  arm64|aarch64) host_arch=arm64 ;;
+  *) echo "ERROR: unsupported host architecture: $host_arch" >&2; exit 1 ;;
+esac
+
+for archive in "$RELEASE_DIR"/*.zip; do
+  [ -e "$archive" ] || { echo "ERROR: no release archives in $RELEASE_DIR" >&2; exit 1; }
+  unzip -t "$archive" >/dev/null
+done
+
+binary="$RELEASE_DIR/codereview-${host_os}-${host_arch}"
+[ -x "$binary" ] || { echo "ERROR: native release binary is missing or not executable: $binary" >&2; exit 1; }
+upx -t "$binary" >/dev/null
+"$binary" --version | grep -q '^codereview '
+"$binary" --help >/dev/null 2>&1
+
+fixture_dir="$(mktemp -d /tmp/codereview-release-smoke-XXXXXX)"
+cleanup() { rm -rf "$fixture_dir"; }
+trap cleanup EXIT
+git -C "$fixture_dir" init --quiet
+git -C "$fixture_dir" config user.email release-smoke@example.invalid
+git -C "$fixture_dir" config user.name release-smoke
+printf 'package fixture\n' > "$fixture_dir/fixture.go"
+git -C "$fixture_dir" add fixture.go
+git -C "$fixture_dir" commit --quiet -m fixture
+
+"$binary" --no-open --path "$fixture_dir" --base HEAD > "$fixture_dir/stdout" 2> "$fixture_dir/stderr" &
+pid=$!
+sleep 1
+kill -TERM "$pid"
+wait "$pid"
+
+grep -q '^# Code Review$' "$fixture_dir/stdout"
+grep -q '^\*\*Verdict:\*\* CANCELLED$' "$fixture_dir/stdout"
+! grep -q 'Repository:\|server listening\|Session data:' "$fixture_dir/stdout"
+grep -q 'Repository:' "$fixture_dir/stderr"
+grep -q 'server listening on http://127.0.0.1:' "$fixture_dir/stderr"
+! grep -q 'level=' "$fixture_dir/stderr"
+
+echo "Release smoke passed for $binary"

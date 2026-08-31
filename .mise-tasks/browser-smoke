@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [ ! -x dist/codereview ]; then
+  echo "ERROR: dist/codereview is required; run mise run build-all first." >&2
+  exit 1
+fi
+export PLAYWRIGHT_TEST_ROOT="$(mise where npm:@playwright/test@1.61.0)"
+mise exec npm:@playwright/test@1.61.0 -- playwright test

@@ -1,0 +1,72 @@
+name: Publish release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the signed release tag
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate release tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release tags must use stable semantic versioning, such as v1.2.3." >&2
+            exit 1
+          fi
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: Install mise and pinned tools
+        uses: jdx/mise-action@v3
+        with:
+          install: true
+
+      - name: Install frontend dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Install Chromium and Linux browser libraries
+        run: mise exec npm:@playwright/test@1.61.0 -- playwright install --with-deps chromium
+
+      - name: Verify the release candidate
+        run: mise run verify
+
+      - name: Build release archives
+        env:
+          APP_VERSION: ${{ github.ref_name }}
+        run: mise run release
+
+      - name: Preserve release archives from this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-review-${{ github.ref_name }}-archives
+          path: dist/release/*.zip
+          if-no-files-found: error
+
+      - name: Publish or repair the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/release/*.zip --clobber
+          else
+            gh release create "$TAG" dist/release/*.zip --title "$TAG" --generate-notes --verify-tag
+          fi
